@@ -6,6 +6,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOGGING_SCRIPT="$SCRIPT_DIR/logging.sh"
 
+# Get current user and home directory
+CURRENT_USER="${SUDO_USER:-$USER}"
+CURRENT_HOME="${HOME:-/home/$CURRENT_USER}"
+
 # Check if logging.sh exists
 if [ ! -f "$LOGGING_SCRIPT" ]; then
     echo "ERROR: logging.sh not found in $SCRIPT_DIR"
@@ -24,8 +28,8 @@ Wants=network.target
 
 [Service]
 Type=simple
-User=pi
-Group=pi
+User=$CURRENT_USER
+Group=$CURRENT_USER
 WorkingDirectory=$SCRIPT_DIR
 ExecStart=$LOGGING_SCRIPT
 Restart=always
@@ -34,8 +38,8 @@ StandardOutput=journal
 StandardError=journal
 
 # Environment variables
-Environment=HOME=/home/pi
-Environment=USER=pi
+Environment=HOME=$CURRENT_HOME
+Environment=USER=$CURRENT_USER
 
 [Install]
 WantedBy=multi-user.target
@@ -48,6 +52,9 @@ sudo systemctl daemon-reload
 sudo systemctl enable livox-logging.service
 
 echo "✅ Livox logging service created and enabled!"
+echo "   User: $CURRENT_USER"
+echo "   Home: $CURRENT_HOME"
+echo "   Script: $LOGGING_SCRIPT"
 echo ""
 echo "Service management commands:"
 echo "  Start service:    sudo systemctl start livox-logging"
